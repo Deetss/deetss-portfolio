@@ -34,22 +34,30 @@
 
   // Scroll progress
   var bar = document.getElementById('scroll-progress');
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[data-section]'));
+  var atBottom = function () {
+    return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  };
+  var setActive = function (id) {
+    navLinks.forEach(function (a) { a.classList.toggle('active', a.dataset.section === id); });
+  };
   var onScroll = function () {
-    if (!bar) return;
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ')';
+    if (bar) {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ')';
+    }
+    if (navLinks.length > 0 && atBottom()) setActive('contact');
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   onScroll();
 
   // Active section highlight
-  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[data-section]'));
   if ('IntersectionObserver' in window) {
     var spy = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
-        navLinks.forEach(function (a) { a.classList.toggle('active', a.dataset.section === en.target.id); });
+        setActive(atBottom() ? 'contact' : en.target.id);
       });
     }, { rootMargin: '-40% 0px -55% 0px' });
     document.querySelectorAll('main section[id]').forEach(function (s) { spy.observe(s); });
